@@ -1,0 +1,4 @@
+transaction_id,merchant,amount,transaction_date
+T001,Coffee,50.00,2026-12-01
+T002,Market,120.00,2026-12-01
+T003,Books,80.00,2026-12-01
