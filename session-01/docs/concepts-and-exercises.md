@@ -1,24 +1,14 @@
-# Concepts and exercises
-Unity Catalog → catalog → schema → tables/views/volumes. Volume files are inputs; Delta tables are transactional structured data. Spark executes transformations; SQL warehouses execute SQL workloads. Bronze retains raw input, Silver represents the latest validated transaction, Gold summarizes Silver. Here Bronze batch and Bronze stream are independent examples.
+# Concepts and practice
 
-| Pattern | Input | Processing | State |
-|---|---|---|---|
-| Batch | Full CSV snapshot | read, overwrite | none |
-| Incremental | Small change CSV | MERGE by transaction_id | target table |
-| Streaming | Newly arriving JSON files | Auto Loader + AvailableNow | checkpoint |
+Catalog → schema → tables and volumes. A volume stores files; a table exposes rows and columns. Delta adds transaction support and history. Bronze holds the initial raw snapshot, Silver holds valid transactions with updates, Gold is an aggregate view. Streaming uses a separate Bronze table in this lab.
 
-## Exercises
-1. Query transactions > 100 (after MERGE: check the data yourself; see answer below).
-2. Group by merchant and calculate count and sum.
-3. Rerun notebook 03. Why is the count still five?
-4. Rerun only the streaming function cell without adding files. Why is count unchanged?
-5. Explore `DESCRIBE HISTORY` and `DESCRIBE DETAIL` on a Delta table.
-6. Discuss how you would schedule ingestion and monitor failures; no need to create an always-running job.
+Batch reads all records from a snapshot. Incremental MERGE processes supplied changes; this lab does not automatically discover changes. Auto Loader discovers new files and uses a checkpoint to remember progress. AvailableNow stops after processing available input.
 
-## Answers
-1. Strictly greater than 100: transactions T002 (150) and T004 (130), total 280. (100 itself is excluded.)
-2. See gold view and adapt GROUP BY merchant.
-3. Key-based MERGE updates existing keys rather than inserting duplicates.
-4. The checkpoint tracks already processed input.
+## Exercises and answers
+1. After 03, select Bob: `SELECT * FROM demo_sql WHERE name = 'Bob';` → one row.
+2. After 04, count Bronze: `SELECT COUNT(*) FROM bronze_transactions;` → 3.
+3. After 05, filter amounts above 100: `SELECT * FROM silver_transactions WHERE amount > 100;` → T002 and T004.
+4. After 07, repeat the streaming write cell (not the file creation cell). Count stays 3.
+5. After 08, `SELECT * FROM gold_merchant_summary ORDER BY total_amount DESC;` → Market 280, Books 180, Coffee 50.
 
-Future session: Change Data Feed, SCD Type 1/2, orchestration, data quality and deployment bundles.
+Advanced topics deferred: CDF, SCD Type 2, automated orchestration, continuous streaming and production error handling.
